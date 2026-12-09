@@ -10,6 +10,9 @@ import type { MetadataRoute } from 'next';
  *
  * No sitemap is published, by design.
  */
+/** Written to `out/robots.txt` at build time (static export). */
+export const dynamic = 'force-static';
+
 export default function robots(): MetadataRoute.Robots {
   return {
     rules: [

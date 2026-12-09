@@ -1,0 +1,73 @@
+# Builds the static export and ships it to the `shinoda-design-system`
+# Cloudflare Worker (Shinoda account). See docs/hosting.md.
+# - Push to main: deploy to production.
+# - Pull request: upload a version without promoting it, under the preview
+#   alias pr-<number>, and link it on the PR. Production is untouched.
+name: Deploy to Cloudflare
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+# One run per branch or PR. A newer push cancels a run still in progress.
+concurrency:
+  group: cloudflare-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # Forks get no secrets, so skip them rather than fail.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      # Clean checkout: .env* files are gitignored, so none can be baked into
+      # the bundle.
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.3.12
+
+      # Also runs the package's `prepare` script (`build:lib` → dist/), as the
+      # Vercel install did. The site does not import dist/, it is just cost.
+      - name: Install
+        run: bun install --frozen-lockfile
+
+      - name: Build
+        run: bun run cf:build
+
+      - name: Deploy
+        if: github.event_name != 'pull_request'
+        run: bunx wrangler deploy --message="${{ github.sha }}" --tag="${{ github.sha }}"
+
+      - name: Upload preview version (not promoted)
+        id: preview
+        if: github.event_name == 'pull_request'
+        shell: bash # -eo pipefail, so a failed upload fails the step despite tee
+        run: |
+          bunx wrangler versions upload \
+            --preview-alias="pr-${{ github.event.pull_request.number }}" \
+            --message="PR #${{ github.event.pull_request.number }} ${{ github.event.pull_request.head.sha }}" \
+            --tag="${{ github.event.pull_request.head.sha }}" | tee upload.log
+          url=$(grep -oE 'https://pr-[^ ]+\.workers\.dev' upload.log | head -1 || true)
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+
+      - name: Comment preview URL
+        if: github.event_name == 'pull_request' && steps.preview.outputs.url != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PREVIEW_URL: ${{ steps.preview.outputs.url }}
+        run: |
+          gh pr comment "${{ github.event.pull_request.number }}" --edit-last --create-if-none \
+            --body "Cloudflare preview for ${{ github.event.pull_request.head.sha }}: $PREVIEW_URL"

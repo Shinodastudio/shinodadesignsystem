@@ -1,0 +1,32 @@
+// Cloudflare Worker for designsystem.shinoda.studio. See docs/hosting.md.
+//
+// The site is a Next.js static export (`output: 'export'` → `out/`), so this is a
+// plain static-assets Worker: no `main` script, no OpenNext. Cloudflare serves the
+// files in `out/` directly and never runs code per request.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "shinoda-design-system",
+  "compatibility_date": "2026-12-09",
+
+  "assets": {
+    "directory": "./out",
+    // `/foo` serves `foo.html`, `/foo/` serves `foo/index.html`, and the other
+    // form redirects. Matches Next's export layout without `trailingSlash`.
+    "html_handling": "auto-trailing-slash",
+    // Unknown paths get Next's exported 404 page with a real 404 status. Not
+    // "single-page-application": every route is prerendered, so an SPA fallback
+    // would answer junk URLs with a 200 home page.
+    "not_found_handling": "404-page"
+  },
+
+  // shinoda-design-system.<account>.workers.dev, and per-version / pr-<n> preview URLs.
+  "workers_dev": true,
+  "preview_urls": true,
+
+  // Cut-over only (docs/hosting.md → Cut-over). `wrangler deploy` replaces the
+  // Worker's Custom Domains with this list and refuses a host that still has a
+  // DNS record, so uncomment it in the same change that moves DNS off Vercel.
+  // "routes": [
+  //   { "pattern": "designsystem.shinoda.studio", "custom_domain": true }
+  // ]
+}
