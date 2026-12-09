@@ -22,6 +22,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "cf:build": "next build",
+    "cf:deploy": "bun run cf:build && wrangler deploy",
     "icons:generate": "bun run scripts/generate-icons.ts",
     "search-index:generate": "bun run scripts/generate-search-index.ts",
     "build:lib": "tsup && bun run scripts/copy-styles.ts",
@@ -58,7 +60,8 @@
     "eslint-config-next": "16.2.4",
     "tailwindcss": "^4",
     "tsup": "^8.5.1",
-    "typescript": "^5"
+    "typescript": "^5",
+    "wrangler": "^4.172.1"
   },
   "ignoreScripts": [
     "sharp",

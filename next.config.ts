@@ -1,26 +1,14 @@
 import type { NextConfig } from 'next';
 
 /**
- * Applied to every response — pages, images, fonts, and the RSC payload alike.
+ * Static export (`out/`), served by the `shinoda-design-system` Cloudflare
+ * Worker as plain assets. See docs/hosting.md.
  *
- * `<meta name="robots">` only reaches crawlers that parse HTML; the header
- * reaches anything that issues an HTTP request, including asset scrapers.
+ * Response headers (noindex, referrer, nosniff, caching) live in
+ * `public/_headers`: `headers()` here does nothing under `output: 'export'`.
  */
-const NO_INDEX_DIRECTIVES = 'noindex, nofollow, noarchive, nosnippet, noimageindex, notranslate';
-
 const nextConfig: NextConfig = {
-  async headers() {
-    return [
-      {
-        source: '/:path*',
-        headers: [
-          { key: 'X-Robots-Tag', value: NO_INDEX_DIRECTIVES },
-          { key: 'Referrer-Policy', value: 'no-referrer' },
-          { key: 'X-Content-Type-Options', value: 'nosniff' },
-        ],
-      },
-    ];
-  },
+  output: 'export',
 };
 
 export default nextConfig;
