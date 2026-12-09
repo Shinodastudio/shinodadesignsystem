@@ -23,10 +23,10 @@
   "workers_dev": true,
   "preview_urls": true,
 
-  // Cut-over only (docs/hosting.md → Cut-over). `wrangler deploy` replaces the
-  // Worker's Custom Domains with this list and refuses a host that still has a
-  // DNS record, so uncomment it in the same change that moves DNS off Vercel.
-  // "routes": [
-  //   { "pattern": "designsystem.shinoda.studio", "custom_domain": true }
-  // ]
+  // Workers Custom Domain (shinoda.studio zone, Shinoda account). `wrangler
+  // deploy` replaces the Worker's Custom Domains with this list: removing it
+  // detaches the domain (docs/hosting.md → Rolling back).
+  "routes": [
+    { "pattern": "designsystem.shinoda.studio", "custom_domain": true }
+  ]
 }

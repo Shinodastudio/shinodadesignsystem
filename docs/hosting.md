@@ -1,8 +1,8 @@
 # Hosting
 
-designsystem.shinoda.studio is moving from **Vercel** (team Shinoda, project `design-system`) to **Cloudflare Workers** (Shinoda account, Worker `shinoda-design-system`). Same setup as `Shinodastudio/scrapbook`.
+designsystem.shinoda.studio is served by **Cloudflare Workers** (Shinoda account, Worker `shinoda-design-system`). It moved from **Vercel** (team Shinoda, project `design-system`). Same setup as `Shinodastudio/scrapbook`.
 
-**Status (2026-12-09): set up, not deployed.** Vercel still serves the domain. The Cloudflare custom domain is commented out in `wrangler.jsonc` until cut-over.
+**Status (2026-12-09): live on Cloudflare.** The Custom Domain is set in `wrangler.jsonc`. The Vercel project is kept, with its domain removed and Git disconnected, as a fallback. The removed Vercel DNS record is recorded in PR #23 and under Rolling back.
 
 The npm package (`@shinodastudio/ds`, published to GitHub Packages by `publish.yml` on `v*` tags) is unaffected.
 
@@ -76,7 +76,7 @@ Check: `curl -sI https://designsystem.shinoda.studio` returns 200 with `server: 
 ## Rolling back
 
 1. **Previous Worker version, seconds.** Dashboard → Workers → `shinoda-design-system` → Deployments → an earlier version → Deploy. Or `bunx wrangler deployments list`, then `bunx wrangler rollback <version-id>`. Revert the bad commit too, or the next push redeploys it.
-2. **Back to Vercel, a few minutes.** Comment `routes` out again and deploy (this detaches the custom domain), re-create Vercel's DNS record for `designsystem`, and reconnect Git in Vercel. Vercel still has the domain assigned, so it serves once DNS resolves.
+2. **Back to Vercel, a few minutes.** Comment `routes` out again and deploy (this detaches the custom domain), re-create Vercel's DNS record for `designsystem` (`CNAME designsystem → 43cad32e9d3798eb.vercel-dns-017.com`, DNS only), then in Vercel → `design-system` re-add the domain and reconnect Git.
 
 ## Access
 
