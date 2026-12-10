@@ -1,8 +1,8 @@
 # Hosting
 
-designsystem.shinoda.studio is served by **Cloudflare Workers** (Shinoda account, Worker `shinoda-design-system`). It moved from **Vercel** (team Shinoda, project `design-system`). Same setup as `Shinodastudio/scrapbook`.
+designsystem.shinoda.studio is served by **Cloudflare Workers** (Shinoda account, Worker `design-system`). It moved from **Vercel** (team Shinoda, project `design-system`). Same setup as `Shinodastudio/scrapbook`.
 
-**Status (2026-12-09): live on Cloudflare.** The Custom Domain is set in `wrangler.jsonc`. The Vercel project is kept, with its domain removed and Git disconnected, as a fallback. The removed Vercel DNS record is recorded in PR #23 and under Rolling back.
+**Status (2026-12-10): live on Cloudflare.** The Worker was renamed from `shinoda-design-system` to `design-system` (workers.dev subdomain `shinoda`); the old Worker is deleted. The Custom Domain is set in `wrangler.jsonc`. The Vercel project is kept, with its domain removed and Git disconnected, as a fallback. The removed Vercel DNS record is recorded in PR #23 and under Rolling back.
 
 The npm package (`@shinodastudio/ds`, published to GitHub Packages by `publish.yml` on `v*` tags) is unaffected.
 
@@ -12,7 +12,7 @@ The catalogue is a Next.js static export (`output: 'export'`), so there is no se
 
 | File | Purpose |
 | --- | --- |
-| `wrangler.jsonc` | Worker `shinoda-design-system`: `assets.directory = ./out`, real 404s via `out/404.html`, `workers.dev` and preview URLs, the (commented) custom domain |
+| `wrangler.jsonc` | Worker `design-system`: `assets.directory = ./out`, real 404s via `out/404.html`, `workers.dev` and preview URLs, the (commented) custom domain |
 | `public/_headers` | The `X-Robots-Tag` noindex, `Referrer-Policy: no-referrer` and `nosniff` headers that used to live in `next.config.ts` `headers()` (which does nothing under a static export), plus a year-long immutable cache on `/_next/static/*` |
 | `.github/workflows/deploy-cloudflare.yml` | Builds and deploys |
 | `src/app/robots.ts` | `dynamic = 'force-static'`, which a static export requires for it to be written to `out/robots.txt` |
@@ -75,12 +75,12 @@ Check: `curl -sI https://designsystem.shinoda.studio` returns 200 with `server: 
 
 ## Rolling back
 
-1. **Previous Worker version, seconds.** Dashboard → Workers → `shinoda-design-system` → Deployments → an earlier version → Deploy. Or `bunx wrangler deployments list`, then `bunx wrangler rollback <version-id>`. Revert the bad commit too, or the next push redeploys it.
+1. **Previous Worker version, seconds.** Dashboard → Workers → `design-system` → Deployments → an earlier version → Deploy. Or `bunx wrangler deployments list`, then `bunx wrangler rollback <version-id>`. Revert the bad commit too, or the next push redeploys it.
 2. **Back to Vercel, a few minutes.** Comment `routes` out again and deploy (this detaches the custom domain), re-create Vercel's DNS record for `designsystem` (`CNAME designsystem → 43cad32e9d3798eb.vercel-dns-017.com`, DNS only), then in Vercel → `design-system` re-add the domain and reconnect Git.
 
 ## Access
 
-- **Logs and versions:** Dashboard → Workers → `shinoda-design-system`. Requests to static assets do not invoke a Worker, so there are no per-request logs; use Analytics on the Worker.
+- **Logs and versions:** Dashboard → Workers → `design-system`. Requests to static assets do not invoke a Worker, so there are no per-request logs; use Analytics on the Worker.
 - **Deploys:** whoever can merge to `Shinodastudio/shinodadesignsystem` can ship.
 - Vercel had SSO protection on its preview URLs. Cloudflare `workers.dev` and `pr-<n>` preview URLs are public (but noindex). Add Cloudflare Access on them if that matters.
 

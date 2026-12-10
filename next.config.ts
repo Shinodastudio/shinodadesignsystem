@@ -1,7 +1,7 @@
 import type { NextConfig } from 'next';
 
 /**
- * Static export (`out/`), served by the `shinoda-design-system` Cloudflare
+ * Static export (`out/`), served by the `design-system` Cloudflare
  * Worker as plain assets. See docs/hosting.md.
  *
  * Response headers (noindex, referrer, nosniff, caching) live in

@@ -1,4 +1,4 @@
-# Builds the static export and ships it to the `shinoda-design-system`
+# Builds the static export and ships it to the `design-system`
 # Cloudflare Worker (Shinoda account). See docs/hosting.md.
 # - Push to main: deploy to production.
 # - Pull request: upload a version without promoting it, under the preview
