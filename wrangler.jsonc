@@ -5,7 +5,7 @@
 // files in `out/` directly and never runs code per request.
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "shinoda-design-system",
+  "name": "design-system",
   "compatibility_date": "2026-12-09",
 
   "assets": {
@@ -19,7 +19,7 @@
     "not_found_handling": "404-page"
   },
 
-  // shinoda-design-system.<account>.workers.dev, and per-version / pr-<n> preview URLs.
+  // design-system.<account>.workers.dev, and per-version / pr-<n> preview URLs.
   "workers_dev": true,
   "preview_urls": true,
 
